@@ -2,6 +2,9 @@ import type { SVGProps } from "react";
 
 const PETAL = "M0 -3 C -10 -9 -13 -24 0 -31 C 13 -24 10 -9 0 -3Z";
 
+/** Rotunjit, ca serverul și clientul să serializeze identic (altfel React semnalează nepotrivire la hidratare). */
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
 type Props = SVGProps<SVGSVGElement> & {
   /** „fill”: floare plină; „line”: doar contur (separatoare, loader) */
   variant?: "fill" | "line";
@@ -30,8 +33,8 @@ export function BlossomMark({ variant = "fill", ...props }: Props) {
       {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((a) => (
         <circle
           key={a}
-          cx={Math.sin((a * Math.PI) / 180) * 7}
-          cy={-Math.cos((a * Math.PI) / 180) * 7}
+          cx={round(Math.sin((a * Math.PI) / 180) * 7)}
+          cy={round(-Math.cos((a * Math.PI) / 180) * 7)}
           r={1.3}
           fill="var(--color-gold-500)"
           className="blossom-stamen"

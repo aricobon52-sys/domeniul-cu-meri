@@ -107,11 +107,26 @@ export function FallingPetals({ density = 1, className }: { density?: number; cl
       if (visible) { last = performance.now(); raf = requestAnimationFrame(frame); }
     });
 
-    resize();
-    io.observe(canvas);
     const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); };
+
+    // Pornim abia după încărcare: altfel animația concurează cu prima pictare.
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      resize();
+      io.observe(canvas);
+      ro.observe(canvas);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+
+    return () => {
+      window.removeEventListener("load", start);
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+    };
   }, [density]);
 
   return <canvas ref={ref} aria-hidden className={className ?? "pointer-events-none absolute inset-0 size-full"} />;

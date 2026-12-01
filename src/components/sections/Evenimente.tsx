@@ -82,8 +82,6 @@ export function Evenimente() {
                     alt={image.alt}
                     fill
                     sizes="(max-width: 1024px) 78vw, 30rem"
-                    placeholder="blur"
-                    blurDataURL={image.blurDataURL}
                     className="object-cover"
                   />
                 </div>

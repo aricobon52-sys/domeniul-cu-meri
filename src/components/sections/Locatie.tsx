@@ -55,8 +55,6 @@ export function Locatie() {
                 alt={foto.alt}
                 fill
                 sizes="(max-width: 1024px) 92vw, 54vw"
-                placeholder="blur"
-                blurDataURL={foto.blurDataURL}
                 className="object-cover"
               />
               <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(16,12,11,0.6),transparent_55%)]" />

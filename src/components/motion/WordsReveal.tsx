@@ -26,7 +26,7 @@ export function WordsReveal({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".word",
-        { opacity: 0.16 },
+        { opacity: 0.7 },
         {
           opacity: 1,
           stagger: 0.12,
@@ -43,7 +43,7 @@ export function WordsReveal({
     <Tag ref={root} className={className}>
       <span aria-hidden>
         {text.split(" ").map((w, i) => (
-          <span key={i} className="word inline-block opacity-100 [@media(prefers-reduced-motion:no-preference)]:opacity-[0.16]">
+          <span key={i} className="word inline-block opacity-100 [@media(prefers-reduced-motion:no-preference)]:opacity-70">
             {w}
             {i < text.split(" ").length - 1 && <>&nbsp;</>}
           </span>

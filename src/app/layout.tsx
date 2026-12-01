@@ -1,11 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/cormorant-garamond";
-import "@fontsource-variable/cormorant-garamond/wght-italic.css";
-import "@fontsource-variable/manrope";
 import "./globals.css";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { BlossomCursor } from "@/components/motion/BlossomCursor";
-import { DayToEvening } from "@/components/motion/DayToEvening";
+import { fontVariables } from "./fonts";
+import { Ambient } from "@/components/motion/Ambient";
 import { site } from "@/config/site";
 import { venueImages } from "@/config/images";
 
@@ -74,12 +70,10 @@ function VenueJsonLd() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ro">
+    <html lang="ro" className={fontVariables}>
       <body>
         <VenueJsonLd />
-        <DayToEvening />
-        <SmoothScroll />
-        <BlossomCursor />
+        <Ambient />
         {children}
       </body>
     </html>

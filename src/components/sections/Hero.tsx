@@ -4,9 +4,14 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FallingPetals } from "@/components/motion/FallingPetals";
+import dynamic from "next/dynamic";
 import { RevealText } from "@/components/motion/RevealText";
 import { Button } from "@/components/ui/Button";
+const FallingPetals = dynamic(
+  () => import("@/components/motion/FallingPetals").then((m) => m.FallingPetals),
+  { ssr: false },
+);
+
 import { keyImages } from "@/config/images";
 import { site } from "@/config/site";
 
@@ -43,7 +48,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section ref={root} id="top" className="relative h-svh overflow-hidden grain">
+    <section ref={root} id="top" className="relative h-svh overflow-hidden">
       <div ref={media} className="absolute inset-0 will-change-transform">
         <Image
           src={hero.src}
@@ -82,8 +87,8 @@ export function Hero() {
           <RevealText
             text={site.tagline}
             as="h1"
-            delay={0.25}
-            stagger={0.028}
+            delay={0.08}
+            stagger={0.016}
             className="max-w-[16ch] font-serif text-[clamp(2.75rem,9vw,7.5rem)] leading-[0.95] text-paper"
           />
 

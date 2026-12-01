@@ -27,7 +27,7 @@ export function Formular() {
               pentru data aleasă și cu o propunere de meniu.
             </p>
             <div className="mt-8">
-              <Badge tone="gold">Demo — trimiterea vine la pasul 4</Badge>
+              <Badge tone="gold-seara">Demo — trimiterea vine la pasul 4</Badge>
             </div>
           </div>
 
@@ -117,7 +117,7 @@ export function Formular() {
                 <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center">
                   <Button variant="gold">Continuă</Button>
                   <p className="text-sm text-cream/55">
-                    Sau sunați direct: <a href={`tel:${site.phones[0].tel}`} className="text-gold-200 underline-offset-4 hover:underline">{site.phones[0].number}</a>
+                    Sau sunați direct: <a href={`tel:${site.phones[0].tel}`} className="text-gold-200 underline underline-offset-4">{site.phones[0].number}</a>
                   </p>
                 </div>
               </div>

@@ -69,8 +69,6 @@ export function MaskImage({
           fill
           sizes={sizes}
           priority={priority}
-          placeholder="blur"
-          blurDataURL={image.blurDataURL}
           className={cn("object-cover", imgClassName)}
         />
       </div>

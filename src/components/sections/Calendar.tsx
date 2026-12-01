@@ -44,7 +44,7 @@ export function Calendar() {
             </ul>
 
             <div className="mt-8">
-              <Badge tone="gold">Demo — datele vin la pasul 4</Badge>
+              <Badge tone="gold-seara">Demo — datele vin la pasul 4</Badge>
             </div>
           </div>
 

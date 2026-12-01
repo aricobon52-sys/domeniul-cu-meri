@@ -75,7 +75,7 @@ export function Galerie() {
                 )}
               >
                 {f.label}
-                <span className="ml-2 opacity-60">{count}</span>
+                <span className="ml-2 opacity-85">{count}</span>
               </button>
             );
           })}
@@ -105,8 +105,6 @@ export function Galerie() {
                     width={im.width}
                     height={im.height}
                     sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 23vw"
-                    placeholder="blur"
-                    blurDataURL={im.blurDataURL}
                     className="h-auto w-full transition-transform duration-[900ms] ease-[var(--ease-silk)] group-hover:scale-[1.05]"
                   />
                   <span
@@ -157,8 +155,6 @@ export function Galerie() {
                 width={current.width}
                 height={current.height}
                 sizes="(max-width: 1024px) 92vw, 64rem"
-                placeholder="blur"
-                blurDataURL={current.blurDataURL}
                 className="max-h-[78svh] w-full object-contain"
               />
               <p className="mx-auto mt-4 max-w-[70ch] text-center text-sm text-cream/80">{current.alt}</p>

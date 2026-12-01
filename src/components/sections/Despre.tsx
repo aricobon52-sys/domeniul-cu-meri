@@ -39,19 +39,19 @@ export function Despre() {
               <MaskImage
                 image={sus}
                 depth={0.6}
-                sizes="(max-width: 1024px) 70vw, 40vw"
+                sizes="(max-width: 640px) 62vw, (max-width: 1024px) 55vw, 38vw"
                 className="col-span-8 aspect-[3/4] rounded-t-[14rem] sm:rounded-t-[18rem]"
               />
               <MaskImage
                 image={mijloc}
                 depth={1.6}
-                sizes="(max-width: 1024px) 35vw, 22vw"
+                sizes="(max-width: 640px) 32vw, (max-width: 1024px) 28vw, 20vw"
                 className="col-span-4 mt-16 aspect-[3/4] self-start rounded-t-[7rem]"
               />
               <MaskImage
                 image={jos}
                 depth={1.1}
-                sizes="(max-width: 1024px) 90vw, 50vw"
+                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 88vw, 48vw"
                 className="col-span-12 -mt-6 aspect-[16/10]"
               />
             </div>
@@ -65,7 +65,7 @@ export function Despre() {
           {site.pillars.map((p) => (
             <div key={p.title}>
               <h3 className="font-serif text-3xl text-ink sm:text-4xl">{p.title}</h3>
-              <WordsReveal text={p.text} className="mt-5 text-lg leading-relaxed text-ink-soft" />
+              <WordsReveal text={p.text} className="mt-5 text-lg leading-relaxed text-ink" />
             </div>
           ))}
         </div>

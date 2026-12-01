@@ -38,8 +38,6 @@ export function Spatiile() {
             alt={arch.alt}
             fill
             sizes="100vw"
-            placeholder="blur"
-            blurDataURL={arch.blurDataURL}
             className="object-cover object-center"
           />
           <div

@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import type { ElementType } from "react";
 
 /**
- * Text care apare literă cu literă (cu blur care se limpezește).
+ * Text care apare literă cu literă.
  * Cuvintele nu se rup pe rânduri; cititoarele de ecran primesc textul întreg.
  */
 export function RevealText({
@@ -42,10 +42,10 @@ export function RevealText({
                   key={idx}
                   className="inline-block will-change-transform"
                   variants={{
-                    hidden: { opacity: 0, y: "0.35em", filter: "blur(10px)" },
+                    hidden: { opacity: 0, y: "0.4em" },
                     show: {
-                      opacity: 1, y: 0, filter: "blur(0px)",
-                      transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: delay + idx * stagger },
+                      opacity: 1, y: 0,
+                      transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: delay + idx * stagger },
                     },
                   }}
                 >

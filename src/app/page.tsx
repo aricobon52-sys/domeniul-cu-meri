@@ -36,15 +36,19 @@ export default function Home() {
         <CumDecurge />
 
         <Galerie />
-        <Marquee items={MARQUEE} tone="light" />
 
-        <Recenzii />
-        <Calendar />
-        <Formular />
+        {/* Ziua devine seară: de aici fundalul e închis prin el însuși */}
+        <div className="evening">
+          <Marquee items={MARQUEE} tone="light" />
 
-        <BlossomDivider tone="light" />
-        <Faq />
-        <Locatie />
+          <Recenzii />
+          <Calendar />
+          <Formular />
+
+          <BlossomDivider tone="light" />
+          <Faq />
+          <Locatie />
+        </div>
       </main>
 
       <Footer />

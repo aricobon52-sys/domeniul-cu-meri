@@ -10,9 +10,17 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
   );
 }
 
-export function Badge({ children, tone = "gold" }: { children: ReactNode; tone?: "gold" | "sage" | "cherry" }) {
+export function Badge({
+  children,
+  tone = "gold",
+}: {
+  children: ReactNode;
+  /** „-seara”: variantele pentru fundalul închis, unde tonurile de zi n-au contrast */
+  tone?: "gold" | "sage" | "cherry" | "gold-seara";
+}) {
   const tones = {
     gold: "border-gold-500/40 bg-gold-200/40 text-gold-700",
+    "gold-seara": "border-gold-400/45 bg-gold-400/15 text-gold-200",
     sage: "border-sage-500/40 bg-sage-100 text-sage-700",
     cherry: "border-cherry-300/50 bg-blossom/60 text-cherry-700",
   };

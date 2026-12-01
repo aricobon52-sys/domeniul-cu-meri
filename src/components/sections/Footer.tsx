@@ -11,7 +11,7 @@ const SOCIAL = [
 
 export function Footer() {
   return (
-    <footer data-tone="light" className="relative overflow-hidden pt-20 sm:pt-28">
+    <footer data-tone="light" className="evening-tail relative overflow-hidden pt-20 sm:pt-28">
       <div className="mx-auto max-w-[90rem] px-5 sm:px-8">
         <div className="flex flex-col gap-10 border-b border-cream/12 pb-14 sm:flex-row sm:items-end sm:justify-between">
           <div>

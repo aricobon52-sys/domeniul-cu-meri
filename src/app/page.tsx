@@ -1,6 +1,15 @@
-import { redirect } from "next/navigation";
+import { SiteNav } from "@/components/nav/SiteNav";
+import { MobileCta } from "@/components/nav/MobileCta";
+import { Hero } from "@/components/sections/Hero";
 
-// Temporar: până construim pagina publică (pasul 3), prima pagină duce la sistemul de design.
 export default function Home() {
-  redirect("/design");
+  return (
+    <>
+      <SiteNav />
+      <main id="continut">
+        <Hero />
+      </main>
+      <MobileCta />
+    </>
+  );
 }

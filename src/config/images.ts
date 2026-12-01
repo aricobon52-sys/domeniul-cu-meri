@@ -19,6 +19,8 @@ export type VenueImage = {
   alt: string;
   tag: ImageTag;
   source: ImageSource;
+  /** Poza lor, trecută prin upscale Higgsfield (nu conținut generat). */
+  enhancedBy?: "higgsfield";
   width: number;
   height: number;
   blurDataURL: string;
@@ -64,10 +66,11 @@ export const venueImages: VenueImage[] = [
     alt: "Acoperișul de sticlă al Oranjeriei cu cer albastru și mese rotunde pregătite",
     tag: "oranjeria",
     source: "domeniulcumeri.ro",
-    width: 1086,
-    height: 1448,
+    enhancedBy: "higgsfield",
+    width: 1800,
+    height: 2400,
     blurDataURL:
-      "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAACwBACdASoOABMAPu1iqU2ppaOiMAgBMB2JagCdMoRwJoArjtq8ofzeg8DbrvIoAP1nI8EQl25+Ccj/5eJtPUkNWAGNS6bgu/48W3CsC6yc75ZwtULkFCtVipS2N7K9x7W4p8SC83czF15T6bMSf/CcLOsByPNL14hbII2+CzaNx8/36ByR+vGWVstHrA2YEezAeBqiVhyAAA==",
+      "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAADQBACdASoOABMAPu1iqU2ppaOiMAgBMB2JbACdMoR2foArkBq8oCsUdegD5l/xAAD9ZyPEEJdugBnI/+YdjT1JTk+7pQJXanifgodLwE8M6xt8IZxfr2bNbP7SJ88p+VkqFk9E4QGG1mcceYG+/Am0frRsBafGKrL4pkEpDkgP4whotyh0uRfW118hHTUZuoogg6yigAA=",
   },
   {
     name: "nunta-mese-lungi-lumanari",
@@ -86,10 +89,11 @@ export const venueImages: VenueImage[] = [
     alt: "Siluete de invitați în lumina caldă a Oranjeriei, în timpul petrecerii",
     tag: "nunta",
     source: "domeniulcumeri.ro",
-    width: 1086,
-    height: 1448,
+    enhancedBy: "higgsfield",
+    width: 1800,
+    height: 2400,
     blurDataURL:
-      "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAAAwBACdASoOABMAPu1iqU2ppaOiMAgBMB2JbACdMoADEJcTsTt9iC7JmmAA/ryKZffff5yVEW8FS8QIMS/VCeCFa5c1EWS4Sk2HExqLrRNd3VJJoo4+rU4dP5Hxr7OSF8unk3qt2Re5Y2bCTwlNwm3whIiuK0VpREnv2Sev8/tRlLfr+hBzJuIThj9X+OxrocZH8FReC6Oc5iGOi6rN/CAA",
+      "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAAAwBACdASoOABMAPu1iqU2ppaOiMAgBMB2JbACdMoAlvxA0UcrWdhL7UAAA/ryKZnttJAoXZEWiCPRA0Q0n7lVbgHcIEQlpfZzd5DNfVxQz0/SfEExFJF2JTXolca38NKVBAAWNQSiIKdRWd9ITb6hv9YvRZM6RqvNHZJ8nW7sneD+v+pyxWk3G1v2tmmteWwUIOG6knPM5iGOi6rN/CAAA",
   },
   {
     name: "exterior-artificii-noapte",
@@ -97,10 +101,11 @@ export const venueImages: VenueImage[] = [
     alt: "Artificii deasupra domeniului, noaptea, la finalul petrecerii",
     tag: "exterior",
     source: "domeniulcumeri.ro",
-    width: 1066,
-    height: 1600,
+    enhancedBy: "higgsfield",
+    width: 1604,
+    height: 2400,
     blurDataURL:
-      "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAwCdASoOABUAPu1kqU2ppaQiMAgBMB2JYwAAW+tAvg+NDcnDRaAA/vQZuqnqqHbDOLq039/MvP7uV8LLySxfP4taZZhkO2U6C/lCO0PgAA==",
+      "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAwCdASoOABUAPu1kq04ppaQiMAgBMB2JYwDImCHfxA4s7KRRYAD+9Bm6qeqodsM4urTky0TBSBGaxXGTjJl4Y+1syayf9o3c86VtYygAAA==",
   },
   {
     name: "decor-sfesnice-flori-roz",

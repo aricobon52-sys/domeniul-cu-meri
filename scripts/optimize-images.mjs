@@ -29,17 +29,24 @@ const MAP = [
 ];
 
 const files = await readdir(srcDir);
+
+/**
+ * Preferă varianta mărită (`<id>.up.<ext>`), dacă există — pozele mici de pe Wix
+ * au fost trecute prin upscale Higgsfield. Altfel folosește originalul.
+ */
 const resolve = (id) => {
-  const f = files.find((n) => n.startsWith(id + "."));
+  const up = files.find((n) => n.startsWith(`${id}.up.`));
+  if (up) return { path: path.join(srcDir, up), upscaled: true };
+  const f = files.find((n) => n.startsWith(`${id}.`) && !n.includes(".up."));
   if (!f) throw new Error(`Lipsește sursa pentru ${id}`);
-  return path.join(srcDir, f);
+  return { path: path.join(srcDir, f), upscaled: false };
 };
 
 await mkdir(outDir, { recursive: true });
 const manifest = [];
 
 for (const m of MAP) {
-  const src = resolve(m.id);
+  const { path: src, upscaled } = resolve(m.id);
   const out = path.join(outDir, `${m.name}.webp`);
 
   await sharp(src).rotate()
@@ -54,12 +61,13 @@ for (const m of MAP) {
     name: m.name, tag: m.tag, alt: m.alt,
     src: `/images/venue/${m.name}.webp`,
     width: meta.width, height: meta.height,
+    upscaled,
     blurDataURL: `data:image/webp;base64,${blur.toString("base64")}`,
   });
-  console.log(`${m.name.padEnd(30)} ${String(meta.width).padStart(4)}x${meta.height}`);
+  console.log(`${m.name.padEnd(30)} ${String(meta.width).padStart(4)}x${meta.height}${upscaled ? "  (upscale)" : ""}`);
 }
 
-await sharp(resolve("img-05")).resize({ width: 1000, withoutEnlargement: true })
+await sharp(resolve("img-05").path).resize({ width: 1000, withoutEnlargement: true })
   .webp({ quality: 90 }).toFile(path.join(outDir, "logo-domeniul-cu-meri.webp"));
 
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2));

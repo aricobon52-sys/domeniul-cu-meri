@@ -123,6 +123,55 @@ html.lenis, html.lenis body { height: auto; }
     linear-gradient(180deg, var(--color-night) 0%, var(--color-night-soft) 100%);
 }
 
+/* ─── Ziua devine seară: fundalul fix al paginii ─────────────── */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: var(--color-paper);
+  pointer-events: none;
+}
+
+.page-bg__dusk,
+.page-bg__night {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+
+.page-bg__dusk {
+  opacity: var(--dusk, 0);
+  background:
+    radial-gradient(120% 80% at 70% 90%, rgba(255, 198, 138, 0.9) 0%, rgba(226, 142, 104, 0.6) 32%, transparent 66%),
+    radial-gradient(90% 60% at 15% 15%, rgba(143, 42, 57, 0.3) 0%, transparent 62%),
+    linear-gradient(180deg, #7d5460 0%, #c3806d 45%, #f0c38e 100%);
+}
+
+.page-bg__night {
+  opacity: var(--night-o, 0);
+  background:
+    radial-gradient(70% 55% at 50% 100%, rgba(217, 185, 121, 0.2) 0%, transparent 72%),
+    radial-gradient(60% 50% at 80% 10%, rgba(110, 28, 41, 0.45) 0%, transparent 65%),
+    linear-gradient(180deg, var(--color-night) 0%, #1a1f1b 60%, #14110f 100%);
+}
+
+/* Secțiuni „de seară”: text deschis peste fundalul închis */
+[data-tone="light"] {
+  color: var(--color-cream);
+}
+[data-tone="light"] h1,
+[data-tone="light"] h2,
+[data-tone="light"] h3 {
+  color: var(--color-paper);
+}
+
+@keyframes scrollhint {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  40% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  60% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain::after { animation: none; }
   *, *::before, *::after {

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 
 /**
  * Straturile de atmosferă (scroll lin, fundalul zi→seară, cursorul) nu conțin
@@ -12,6 +13,9 @@ const DayToEvening = dynamic(() => import("./DayToEvening").then((m) => m.DayToE
 const BlossomCursor = dynamic(() => import("./BlossomCursor").then((m) => m.BlossomCursor), { ssr: false });
 
 export function Ambient() {
+  // Panoul de administrare rămâne o unealtă obișnuită, fără efecte.
+  if (usePathname()?.startsWith("/admin")) return null;
+
   return (
     <>
       <DayToEvening />

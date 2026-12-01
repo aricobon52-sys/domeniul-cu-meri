@@ -1,4 +1,4 @@
-import type { DayAvailability, DayState, IsoDate } from "./types";
+import type { DayAvailability, Hold, IsoDate } from "./types";
 import { store } from "./store";
 import { booking } from "@/config/booking";
 
@@ -37,11 +37,11 @@ const LUNI = [
 export async function getMonths(): Promise<Month[]> {
   const holds = await store.listHolds();
 
-  const byDate = new Map<IsoDate, DayState>();
+  // Depozitul întoarce zilele deja rezolvate: una singură pe dată.
+  const byDate = new Map<IsoDate, Hold>();
   for (const h of holds) {
     if (h.resourceId !== booking.availabilityResourceId) continue;
-    // „ocupat” bate „opțiune” dacă o zi apare de două ori
-    if (h.state === "ocupat" || !byDate.has(h.date)) byDate.set(h.date, h.state);
+    byDate.set(h.date, h);
   }
 
   const now = new Date();
@@ -58,7 +58,14 @@ export async function getMonths(): Promise<Month[]> {
 
     const days: DayAvailability[] = Array.from({ length: zile }, (_, k) => {
       const date = toIso(new Date(year, month, k + 1));
-      return { date, state: byDate.get(date) ?? "liber", past: date < today };
+      const hold = byDate.get(date);
+      return {
+        date,
+        state: hold?.state ?? "liber",
+        past: date < today,
+        source: hold?.source,
+        requestId: hold?.requestId,
+      };
     });
 
     months.push({

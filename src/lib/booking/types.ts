@@ -26,10 +26,20 @@ export type Hold = {
   date: IsoDate;
   resourceId: string;
   state: Exclude<DayState, "liber">;
-  /** De unde vine blocajul: din datele locației sau dintr-o cerere. */
-  source: "seed" | "request";
+  /** De unde vine blocajul: date de pornire, o cerere, sau mâna proprietarului. */
+  source: "seed" | "request" | "manual";
   requestId?: string;
   note?: string;
+};
+
+/** Blocaj pus din panou, care are prioritate față de datele de pornire. */
+export type ManualHold = {
+  date: IsoDate;
+  resourceId: string;
+  /** `null` eliberează ziua, inclusiv peste un blocaj din datele de pornire. */
+  state: Exclude<DayState, "liber"> | null;
+  note?: string;
+  updatedAt: string;
 };
 
 /** Pașii prin care trece o cerere. Ordinea e cea din pâlnie. */
@@ -70,6 +80,22 @@ export type BookingRequest = {
   message?: string;
   /** Acordul GDPR, cu momentul în care a fost dat. */
   consentAt: string;
+  /** Notițele proprietarilor, cele mai noi la final. */
+  notes: Note[];
+  /** Fiecare schimbare de status, ca să existe istoric. */
+  history: StatusChange[];
+};
+
+export type Note = {
+  id: string;
+  at: string;
+  text: string;
+};
+
+export type StatusChange = {
+  at: string;
+  from: RequestStatus | null;
+  to: RequestStatus;
 };
 
 /** Ce vede calendarul pentru o zi. */
@@ -78,6 +104,9 @@ export type DayAvailability = {
   state: DayState;
   /** True pentru zilele din trecut, care nu se pot alege. */
   past: boolean;
+  /** De unde vine blocajul. Folosit doar în panou; site-ul public îl ignoră. */
+  source?: Hold["source"];
+  requestId?: string;
 };
 
 /**
@@ -88,5 +117,13 @@ export type DayAvailability = {
 export interface BookingStore {
   listHolds(): Promise<Hold[]>;
   listRequests(): Promise<BookingRequest[]>;
-  createRequest(input: Omit<BookingRequest, "id" | "createdAt" | "status">): Promise<BookingRequest>;
+  getRequest(id: string): Promise<BookingRequest | null>;
+  createRequest(
+    input: Omit<BookingRequest, "id" | "createdAt" | "status" | "notes" | "history">,
+  ): Promise<BookingRequest>;
+  setStatus(id: string, status: RequestStatus): Promise<BookingRequest | null>;
+  addNote(id: string, text: string): Promise<BookingRequest | null>;
+  listManualHolds(): Promise<ManualHold[]>;
+  /** `state: null` eliberează ziua. */
+  setManualHold(date: IsoDate, state: ManualHold["state"], note?: string): Promise<void>;
 }

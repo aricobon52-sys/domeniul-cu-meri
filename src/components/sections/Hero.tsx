@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 import dynamic from "next/dynamic";
 import { RevealText } from "@/components/motion/RevealText";
 import { Button } from "@/components/ui/Button";
@@ -29,22 +28,38 @@ export function Hero() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
+    // Construim animațiile abia după încărcare. GSAP scrie stiluri inline pe
+    // blocul de text, iar dacă o face în timpul hidratării, textul hero-ului
+    // se repictează și devine un candidat LCP târziu.
+    let ctx: { revert: () => void } | undefined;
+    let cancelled = false;
 
-    const ctx = gsap.context(() => {
-      // Zoom foarte lent, continuu — „respirația” imaginii
-      gsap.fromTo(media.current, { scale: 1.08 }, { scale: 1.2, duration: 18, ease: "none", repeat: -1, yoyo: true });
+    const build = () => {
+      void loadGsap().then(({ gsap }) => {
+        if (cancelled) return;
+        ctx = gsap.context(() => {
+          // Zoom foarte lent, continuu — „respirația” imaginii
+          gsap.fromTo(media.current, { scale: 1.08 }, { scale: 1.2, duration: 18, ease: "none", repeat: -1, yoyo: true });
 
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 },
+          const tl = gsap.timeline({
+            scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 },
+          });
+          // imaginea rămâne în urmă (parallax), textul urcă mai repede
+          tl.to(media.current, { yPercent: 18, ease: "none" }, 0)
+            .to(content.current, { yPercent: -28, opacity: 0, ease: "none" }, 0)
+            .to(veil.current, { opacity: 1, ease: "none" }, 0);
+        }, root);
       });
-      // imaginea rămâne în urmă (parallax), textul urcă mai repede
-      tl.to(media.current, { yPercent: 18, ease: "none" }, 0)
-        .to(content.current, { yPercent: -28, opacity: 0, ease: "none" }, 0)
-        .to(veil.current, { opacity: 1, ease: "none" }, 0);
-    }, root);
+    };
 
-    return () => ctx.revert();
+    if (document.readyState === "complete") build();
+    else window.addEventListener("load", build, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", build);
+      ctx?.revert();
+    };
   }, []);
 
   return (

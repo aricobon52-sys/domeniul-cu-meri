@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 
 /**
  * Scroll lin (Lenis) sincronizat cu GSAP ScrollTrigger. Oprit la reduced-motion.
@@ -16,33 +14,46 @@ export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-    lenis.on("scroll", ScrollTrigger.update);
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
 
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    void (async () => {
+      const [{ gsap, ScrollTrigger }, { default: Lenis }] = await Promise.all([
+        loadGsap(),
+        import("lenis"),
+      ]);
+      if (cancelled) return;
 
-    const refresh = () => ScrollTrigger.refresh();
+      const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+      lenis.on("scroll", ScrollTrigger.update);
 
-    // după fonturi
-    document.fonts?.ready.then(refresh).catch(() => {});
-    // după imaginile din primul ecran și restul resurselor
-    if (document.readyState === "complete") refresh();
-    else window.addEventListener("load", refresh, { once: true });
+      const tick = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
 
-    // ScrollTrigger își recalculează singur pozițiile la redimensionare;
-    // aici avem nevoie doar de câteva reluări după ce se așază conținutul.
-    const t1 = setTimeout(refresh, 400);
-    const t2 = setTimeout(refresh, 1500);
+      const refresh = () => ScrollTrigger.refresh();
+
+      document.fonts?.ready.then(refresh).catch(() => {});
+      if (document.readyState === "complete") refresh();
+      else window.addEventListener("load", refresh, { once: true });
+
+      // ScrollTrigger își recalculează singur pozițiile la redimensionare;
+      // aici avem nevoie doar de câteva reluări după ce se așază conținutul.
+      const t1 = setTimeout(refresh, 400);
+      const t2 = setTimeout(refresh, 1500);
+
+      cleanup = () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        window.removeEventListener("load", refresh);
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+      };
+    })();
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      window.removeEventListener("load", refresh);
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      cancelled = true;
+      cleanup?.();
     };
   }, []);
 

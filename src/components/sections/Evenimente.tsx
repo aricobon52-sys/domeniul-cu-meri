@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap, type GsapMatchMedia } from "@/lib/gsap";
 import { Eyebrow } from "@/components/ui/Typography";
 import { keyImages } from "@/config/images";
 import { site } from "@/config/site";
@@ -19,40 +18,47 @@ export function Evenimente() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
+    let mm: GsapMatchMedia | undefined;
+    let cancelled = false;
 
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 1024px)", () => {
-      const el = track.current!;
-      const distance = () => el.scrollWidth - window.innerWidth + 64;
+    void loadGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        const el = track.current!;
+        const distance = () => el.scrollWidth - window.innerWidth + 64;
 
-      const tween = gsap.to(el, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: section.current,
-          start: "top top",
-          end: () => `+=${distance()}`,
-          scrub: 0.7,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      // parallax în interiorul fiecărui card
-      const imgs = gsap.utils.toArray<HTMLElement>(".ev-card__img");
-      imgs.forEach((img) => {
-        gsap.fromTo(img, { xPercent: -8 }, {
-          xPercent: 8, ease: "none",
-          scrollTrigger: { trigger: section.current, start: "top top", end: () => `+=${distance()}`, scrub: 0.7 },
+        const tween = gsap.to(el, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section.current,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            scrub: 0.7,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
         });
-      });
 
-      return () => tween.kill();
+        // parallax în interiorul fiecărui card
+        const imgs = gsap.utils.toArray<HTMLElement>(".ev-card__img");
+        imgs.forEach((img) => {
+          gsap.fromTo(img, { xPercent: -8 }, {
+            xPercent: 8, ease: "none",
+            scrollTrigger: { trigger: section.current, start: "top top", end: () => `+=${distance()}`, scrub: 0.7 },
+          });
+        });
+
+        return () => tween.kill();
+      });
     });
 
-    return () => mm.revert();
+    return () => {
+      cancelled = true;
+      mm?.revert();
+    };
   }, []);
 
   return (

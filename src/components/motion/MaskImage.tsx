@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 import type { VenueImage } from "@/config/images";
 import { cn } from "@/lib/cn";
 
@@ -33,31 +32,39 @@ export function MaskImage({
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        wrap.current,
-        { clipPath: "inset(100% 0% 0% 0%)" },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: 1.3,
-          ease: "power3.out",
-          scrollTrigger: { trigger: wrap.current, start: "top 85%", once: true },
-        },
-      );
-      gsap.fromTo(
-        inner.current,
-        { yPercent: -8 * depth },
-        {
-          yPercent: 8 * depth,
-          ease: "none",
-          scrollTrigger: { trigger: wrap.current, start: "top bottom", end: "bottom top", scrub: 0.8 },
-        },
-      );
-    }, wrap);
+    let ctx: { revert: () => void } | undefined;
+    let cancelled = false;
 
-    return () => ctx.revert();
+    void loadGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          wrap.current,
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 1.3,
+            ease: "power3.out",
+            scrollTrigger: { trigger: wrap.current, start: "top 85%", once: true },
+          },
+        );
+        gsap.fromTo(
+          inner.current,
+          { yPercent: -8 * depth },
+          {
+            yPercent: 8 * depth,
+            ease: "none",
+            scrollTrigger: { trigger: wrap.current, start: "top bottom", end: "bottom top", scrub: 0.8 },
+          },
+        );
+      }, wrap);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, [depth]);
 
   return (

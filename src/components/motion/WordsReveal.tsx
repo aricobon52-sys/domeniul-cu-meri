@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ElementType } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 
 /**
  * Text care se aprinde cuvânt cu cuvânt pe măsură ce derulezi (legat de scroll,
@@ -21,22 +20,30 @@ export function WordsReveal({
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".word",
-        { opacity: 0.7 },
-        {
-          opacity: 1,
-          stagger: 0.12,
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top 80%", end: "bottom 55%", scrub: 0.5 },
-        },
-      );
-    }, root);
+    let ctx: { revert: () => void } | undefined;
+    let cancelled = false;
 
-    return () => ctx.revert();
+    void loadGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          ".word",
+          { opacity: 0.7 },
+          {
+            opacity: 1,
+            stagger: 0.12,
+            ease: "none",
+            scrollTrigger: { trigger: root.current, start: "top 80%", end: "bottom 55%", scrub: 0.5 },
+          },
+        );
+      }, root);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (

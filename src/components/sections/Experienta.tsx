@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 import { Eyebrow } from "@/components/ui/Typography";
 import { site } from "@/config/site";
 
@@ -23,21 +22,29 @@ export function Experienta() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<SVGPathElement>(".draw-path").forEach((p) => {
-        gsap.fromTo(p, { strokeDashoffset: 1 }, {
-          strokeDashoffset: 0,
-          duration: 1.4,
-          ease: "power2.inOut",
-          scrollTrigger: { trigger: p.closest(".exp-item"), start: "top 85%", once: true },
-          delay: Number(p.dataset.i ?? 0) * 0.12,
+    let ctx: { revert: () => void } | undefined;
+    let cancelled = false;
+
+    void loadGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      ctx = gsap.context(() => {
+        gsap.utils.toArray<SVGPathElement>(".draw-path").forEach((p) => {
+          gsap.fromTo(p, { strokeDashoffset: 1 }, {
+            strokeDashoffset: 0,
+            duration: 1.4,
+            ease: "power2.inOut",
+            scrollTrigger: { trigger: p.closest(".exp-item"), start: "top 85%", once: true },
+            delay: Number(p.dataset.i ?? 0) * 0.12,
+          });
         });
-      });
-    }, root);
+      }, root);
+    });
 
-    return () => ctx.revert();
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 import { BlossomMark } from "@/components/brand/BlossomMark";
 import { Eyebrow } from "@/components/ui/Typography";
 import { site } from "@/config/site";
@@ -29,27 +28,35 @@ export function CumDecurge() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: root.current, start: "top 72%", end: "bottom 85%", scrub: 0.7 },
-      });
+    let ctx: { revert: () => void } | undefined;
+    let cancelled = false;
 
-      tl.to(".branch-main", { strokeDashoffset: 0, ease: "none", duration: 1 }, 0);
+    void loadGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: root.current, start: "top 72%", end: "bottom 85%", scrub: 0.7 },
+        });
 
-      STOPS.forEach((s, i) => {
-        tl.to(`.twig-${i}`, { strokeDashoffset: 0, ease: "none", duration: 0.08 }, s);
-        tl.fromTo(`.bloom-${i}`,
-          { scale: 0, opacity: 0, rotate: -40 },
-          { scale: 1, opacity: 1, rotate: 0, ease: "back.out(2)", duration: 0.12 }, s);
-        tl.fromTo(`.step-${i}`,
-          { opacity: 0, y: 26 },
-          { opacity: 1, y: 0, ease: "power2.out", duration: 0.12 }, s);
-      });
-    }, root);
+        tl.to(".branch-main", { strokeDashoffset: 0, ease: "none", duration: 1 }, 0);
 
-    return () => ctx.revert();
+        STOPS.forEach((s, i) => {
+          tl.to(`.twig-${i}`, { strokeDashoffset: 0, ease: "none", duration: 0.08 }, s);
+          tl.fromTo(`.bloom-${i}`,
+            { scale: 0, opacity: 0, rotate: -40 },
+            { scale: 1, opacity: 1, rotate: 0, ease: "back.out(2)", duration: 0.12 }, s);
+          tl.fromTo(`.step-${i}`,
+            { opacity: 0, y: 26 },
+            { opacity: 1, y: 0, ease: "power2.out", duration: 0.12 }, s);
+        });
+      }, root);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (

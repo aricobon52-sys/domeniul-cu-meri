@@ -72,6 +72,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ro" className={fontVariables}>
       <body>
+        {/* Fără JavaScript, titlurile animate literă cu literă rămân vizibile. */}
+        <noscript>
+          <style>{`[data-reveal-text] [data-reveal-char]{opacity:1!important;transform:none!important;animation:none!important}`}</style>
+        </noscript>
         <VenueJsonLd />
         <Ambient />
         {children}

@@ -1,10 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import type { ElementType } from "react";
+import { useEffect, useRef, type ElementType } from "react";
 
 /**
  * Text care apare literă cu literă.
+ *
+ * Animația e pur CSS (o singură regulă @keyframes plus o întârziere per literă),
+ * fără bibliotecă de animație: componenta asta stă în primul ecran, iar
+ * încărcarea bibliotecii aici întârzia hidratarea și, odată cu ea, LCP-ul.
+ *
  * Cuvintele nu se rup pe rânduri; cititoarele de ecran primesc textul întreg.
  */
 export function RevealText({
@@ -23,40 +27,53 @@ export function RevealText({
   /** false: pornește la încărcare (hero); true: când intră în ecran */
   inView?: boolean;
 }) {
-  const reduced = useReducedMotion();
+  const root = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    if (!inView) {
+      el.dataset.play = "";
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          el.dataset.play = "";
+          io.disconnect();
+        }
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [inView]);
+
+  const words = text.split(" ");
   let i = 0;
 
-  const trigger = inView
-    ? { whileInView: "show" as const, viewport: { once: true, amount: 0.6 } }
-    : { animate: "show" as const };
-
   return (
-    <Tag className={className} aria-label={text}>
-      <motion.span aria-hidden initial={reduced ? "show" : "hidden"} {...trigger} className="inline">
-        {text.split(" ").map((word, w) => (
+    <Tag ref={root} className={className} aria-label={text} data-reveal-text>
+      <span aria-hidden>
+        {words.map((word, w) => (
           <span key={w} className="inline-block whitespace-nowrap">
             {[...word].map((ch) => {
               const idx = i++;
               return (
-                <motion.span
+                <span
                   key={idx}
+                  data-reveal-char
                   className="inline-block will-change-transform"
-                  variants={{
-                    hidden: { opacity: 0, y: "0.4em" },
-                    show: {
-                      opacity: 1, y: 0,
-                      transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: delay + idx * stagger },
-                    },
-                  }}
+                  style={{ animationDelay: `${(delay + idx * stagger).toFixed(3)}s` }}
                 >
                   {ch}
-                </motion.span>
+                </span>
               );
             })}
-            {w < text.split(" ").length - 1 && <span className="inline-block">&nbsp;</span>}
+            {w < words.length - 1 && <span className="inline-block">&nbsp;</span>}
           </span>
         ))}
-      </motion.span>
+      </span>
     </Tag>
   );
 }

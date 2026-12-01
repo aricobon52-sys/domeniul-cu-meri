@@ -1,22 +1,40 @@
-import { Eyebrow, Badge } from "@/components/ui/Typography";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { Eyebrow } from "@/components/ui/Typography";
+import { CalendarGrid } from "@/components/booking/CalendarGrid";
+import { getMonths } from "@/lib/booking/availability";
 
 /**
- * Calendar de disponibilitate — deocamdată doar vizual (pasul 4 aduce logica).
- * Luna e fixă intenționat: altfel serverul și clientul ar putea calcula
- * luni diferite și ar apărea nepotrivire la hidratare.
+ * Calendar de disponibilitate.
+ *
+ * Coloana din stânga și rama grilei rămân în partea statică a paginii;
+ * doar zilele se citesc la fiecare cerere, fiindcă o cerere nouă schimbă
+ * imediat disponibilitatea. De aceea grila stă într-un <Suspense>.
  */
-const LUNA = "Iunie 2027";
-const PRIMA_ZI = 1; // marți, cu săptămâna începută luni
-const ZILE = 30;
+async function CalendarData() {
+  // Disponibilitatea depinde de momentul cererii (ce zile au trecut) și de
+  // cererile trimise între timp, deci nu poate fi prerandată.
+  await connection();
+  const months = await getMonths();
+  return <CalendarGrid months={months} />;
+}
 
-const OCUPAT = [5, 6, 12, 13, 19, 20, 26, 27];
-const OPTIUNE = [3, 10, 24];
-
-const ZILE_SAPT = ["L", "Ma", "Mi", "J", "V", "S", "D"];
+function GridSkeleton() {
+  return (
+    <div className="rounded-3xl border border-cream/15 bg-night-soft/50 p-6 sm:p-9">
+      <div className="h-8 w-40 rounded bg-cream/10" />
+      <div className="mt-3 h-4 w-56 rounded bg-cream/5" />
+      <div className="mt-6 grid grid-cols-7 gap-1.5 sm:gap-2.5" aria-hidden>
+        {Array.from({ length: 42 }, (_, i) => (
+          <div key={i} className="aspect-square rounded-xl border border-cream/8 bg-cream/[0.03]" />
+        ))}
+      </div>
+      <span className="sr-only">Se încarcă disponibilitatea…</span>
+    </div>
+  );
+}
 
 export function Calendar() {
-  const celule = [...Array(PRIMA_ZI).fill(null), ...Array.from({ length: ZILE }, (_, i) => i + 1)];
-
   return (
     <section id="calendar" data-tone="light" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-[90rem] px-5 sm:px-8">
@@ -27,8 +45,8 @@ export function Calendar() {
               Vezi ce date mai sunt libere
             </h2>
             <p className="mt-6 max-w-[46ch] text-cream/75">
-              Locurile pentru sezonul următor se ocupă rapid. Alegeți o dată și trimiteți-ne
-              o cerere — vă confirmăm disponibilitatea în cel mai scurt timp.
+              Locurile pentru sezonul următor se ocupă rapid. Alegeți o dată din calendar —
+              o trecem direct în cerere — și vă confirmăm disponibilitatea în cel mai scurt timp.
             </p>
 
             <ul className="mt-9 flex flex-col gap-3 text-sm text-cream/80">
@@ -43,46 +61,15 @@ export function Calendar() {
               </li>
             </ul>
 
-            <div className="mt-8">
-              <Badge tone="gold-seara">Demo — datele vin la pasul 4</Badge>
-            </div>
+            <p className="mt-8 max-w-[44ch] text-sm text-cream/50">
+              Zilele ținute ca opțiune se pot încă cere: vă anunțăm dacă se eliberează.
+            </p>
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-cream/15 bg-night-soft/50 p-6 backdrop-blur-sm sm:p-9">
-              <p className="font-serif text-2xl sm:text-3xl">{LUNA}</p>
-
-              <div className="mt-7 grid grid-cols-7 gap-1.5 text-center sm:gap-2.5">
-                {ZILE_SAPT.map((z) => (
-                  <div key={z} className="pb-2 text-[0.6875rem] uppercase tracking-[0.18em] text-cream/45">
-                    {z}
-                  </div>
-                ))}
-
-                {celule.map((zi, idx) => {
-                  if (zi === null) return <div key={`gol-${idx}`} />;
-                  const ocupat = OCUPAT.includes(zi);
-                  const optiune = OPTIUNE.includes(zi);
-                  const stare = ocupat ? "Ocupat" : optiune ? "Opțiune" : "Liber";
-                  return (
-                    <div
-                      key={zi}
-                      aria-label={`${zi} ${LUNA}: ${stare}`}
-                      className={[
-                        "grid aspect-square place-items-center rounded-xl border text-sm transition-colors duration-300",
-                        ocupat
-                          ? "border-cherry-500/35 bg-cherry-700/25 text-cream/40 line-through"
-                          : optiune
-                            ? "border-gold-400/45 bg-gold-400/12 text-gold-200"
-                            : "border-cream/12 text-cream/85 hover:border-sage-300/70 hover:bg-sage-300/10",
-                      ].join(" ")}
-                    >
-                      {zi}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <Suspense fallback={<GridSkeleton />}>
+              <CalendarData />
+            </Suspense>
           </div>
         </div>
       </div>

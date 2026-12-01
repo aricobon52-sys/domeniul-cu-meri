@@ -14,6 +14,7 @@ import { Faq } from "@/components/sections/Faq";
 import { Locatie } from "@/components/sections/Locatie";
 import { Footer } from "@/components/sections/Footer";
 import { Marquee } from "@/components/motion/Marquee";
+import { BookingProvider } from "@/components/booking/BookingContext";
 import { BlossomDivider } from "@/components/brand/BlossomDivider";
 import { site } from "@/config/site";
 
@@ -42,8 +43,12 @@ export default function Home() {
           <Marquee items={MARQUEE} tone="light" />
 
           <Recenzii />
-          <Calendar />
-          <Formular />
+
+          {/* Calendarul și formularul împart data aleasă */}
+          <BookingProvider>
+            <Calendar />
+            <Formular />
+          </BookingProvider>
 
           <BlossomDivider tone="light" />
           <Faq />

@@ -23,7 +23,7 @@
   --color-gold-200: #f0e0bb;
   --color-gold-400: #d9b979;
   --color-gold-500: #c9a35b;
-  --color-gold-700: #94733a;
+  --color-gold-700: #7d6230;
 
   /* Trandafiri & mere */
   --color-cherry-300: #c97a82;
@@ -39,8 +39,8 @@
   --color-night: #1c221d;
   --color-night-soft: #283027;
 
-  --font-serif: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), var(--font-cormorant-ext), Georgia, serif;
+  --font-sans: var(--font-manrope), var(--font-manrope-ext), system-ui, sans-serif;
 
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-petal: cubic-bezier(0.65, 0, 0.35, 1);
@@ -61,6 +61,9 @@
     font-size: 1.0625rem;
     line-height: 1.7;
   }
+
+  /* Nu încărcăm fișierul italic separat; browserul îl sintetizează. */
+  :where(i, em, .italic) { font-synthesis-style: oblique; }
 
   h1, h2, h3, h4 {
     font-family: var(--font-serif);
@@ -123,8 +126,98 @@ html.lenis, html.lenis body { height: auto; }
     linear-gradient(180deg, var(--color-night) 0%, var(--color-night-soft) 100%);
 }
 
+/* ─── Ziua devine seară: fundalul fix al paginii ─────────────── */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: var(--color-paper);
+  pointer-events: none;
+}
+
+.page-bg__dusk,
+.page-bg__night {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+
+.page-bg__dusk {
+  opacity: var(--dusk, 0);
+  background:
+    radial-gradient(120% 80% at 70% 90%, rgba(255, 198, 138, 0.9) 0%, rgba(226, 142, 104, 0.6) 32%, transparent 66%),
+    radial-gradient(90% 60% at 15% 15%, rgba(143, 42, 57, 0.3) 0%, transparent 62%),
+    linear-gradient(180deg, #7d5460 0%, #c3806d 45%, #f0c38e 100%);
+}
+
+.page-bg__night {
+  opacity: var(--night-o, 0);
+  background:
+    radial-gradient(70% 55% at 50% 100%, rgba(217, 185, 121, 0.2) 0%, transparent 72%),
+    radial-gradient(60% 50% at 80% 10%, rgba(110, 28, 41, 0.45) 0%, transparent 65%),
+    linear-gradient(180deg, var(--color-night) 0%, #1a1f1b 60%, #14110f 100%);
+}
+
+/* Blocul de seară are fundal propriu, nu depinde de animația de scroll:
+   altfel, la prefers-reduced-motion sau înainte de derulare, textul crem
+   ar rămâne pe fundal crem. Stratul fix doar îl însoțește. */
+.evening-tail {
+  background: linear-gradient(180deg, #16130f 0%, #110e0c 100%);
+}
+
+.evening {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(70% 45% at 50% 100%, rgba(217, 185, 121, 0.14) 0%, transparent 70%),
+    radial-gradient(55% 40% at 85% 8%, rgba(110, 28, 41, 0.35) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(28, 34, 29, 0) 0, var(--color-night) 22rem, #16130f 100%);
+}
+
+/* Secțiuni „de seară”: text deschis peste fundalul închis */
+[data-tone="light"] {
+  color: var(--color-cream);
+}
+[data-tone="light"] h1,
+[data-tone="light"] h2,
+[data-tone="light"] h3 {
+  color: var(--color-paper);
+}
+
+@keyframes scrollhint {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  40% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  60% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* Bandă lentă cu tipurile de evenimente */
+.marquee__track {
+  animation: marquee 48s linear infinite;
+  min-width: max-content;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+/* Titluri literă cu literă — animație CSS, ca primul ecran să nu aștepte JS */
+@keyframes reveal-char {
+  from { opacity: 0; transform: translateY(0.4em); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-reveal-text] [data-reveal-char] { opacity: 0; }
+
+[data-reveal-text][data-play] [data-reveal-char] {
+  animation: reveal-char 0.75s var(--ease-silk) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain::after { animation: none; }
+  [data-reveal-text] [data-reveal-char] { opacity: 1 !important; animation: none !important; }
+  .marquee__track { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;

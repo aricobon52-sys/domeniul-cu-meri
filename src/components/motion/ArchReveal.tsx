@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "@/lib/gsap";
 
 /**
  * Momentul-semnătură: conținutul apare într-o arcadă (ca arcadele Oranjeriei),
@@ -16,18 +15,28 @@ export function ArchReveal({ children, overlay }: { children: ReactNode; overlay
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: wrap.current, start: "top top", end: "+=140%", scrub: 0.8, pin: true },
-      });
-      tl.fromTo(frame.current,
-        { clipPath: "inset(18% 34% 8% 34% round 50vw 50vw 0 0)" },
-        { clipPath: "inset(0% 0% 0% 0% round 0vw 0vw 0 0)", ease: "power2.inOut" })
-        .fromTo(inner.current, { scale: 1.25 }, { scale: 1, ease: "power2.inOut" }, 0)
-        .fromTo(caption.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35 }, 0.65);
-    }, wrap);
-    return () => ctx.revert();
+
+    let ctx: { revert: () => void } | undefined;
+    let cancelled = false;
+
+    void loadGsap().then(({ gsap }) => {
+      if (cancelled) return;
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: wrap.current, start: "top top", end: "+=140%", scrub: 0.8, pin: true },
+        });
+        tl.fromTo(frame.current,
+          { clipPath: "inset(18% 34% 8% 34% round 50vw 50vw 0 0)" },
+          { clipPath: "inset(0% 0% 0% 0% round 0vw 0vw 0 0)", ease: "power2.inOut" })
+          .fromTo(inner.current, { scale: 1.25 }, { scale: 1, ease: "power2.inOut" }, 0)
+          .fromTo(caption.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35 }, 0.65);
+      }, wrap);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (

@@ -43,7 +43,7 @@ export function RequestForm() {
   );
   const [step, setStep] = useState(0);
   const [local, setLocal] = useState<Record<string, string>>({});
-  const { date, alternativeDate, set, setTarget } = useBooking();
+  const { date, alternativeDate, set, setTarget, eventType } = useBooking();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const uid = useId();
@@ -132,10 +132,11 @@ export function RequestForm() {
       <div hidden={step !== 0} className="mt-9 space-y-7">
         <fieldset>
           <legend className="text-xs font-semibold uppercase tracking-[0.2em] text-cream/60">Ce sărbătoriți?</legend>
-          <div className="mt-4 flex flex-wrap gap-2.5">
+          {/* `key`: când tipul vine din link după hidratare, grupul se re-montează bifat. */}
+          <div key={eventType || "gol"} className="mt-4 flex flex-wrap gap-2.5">
             {booking.eventTypes.map((t) => (
               <label key={t.id} className="cursor-pointer">
-                <input type="radio" name="eventType" value={t.id} className="peer sr-only" />
+                <input type="radio" name="eventType" value={t.id} defaultChecked={t.id === eventType} className="peer sr-only" />
                 <span className="block rounded-full border border-cream/20 px-4 py-2 text-sm text-cream/70 transition-colors peer-checked:border-gold-400 peer-checked:bg-gold-400/15 peer-checked:text-gold-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-gold-500">
                   {t.label}
                 </span>

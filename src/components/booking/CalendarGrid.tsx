@@ -12,6 +12,16 @@ const STARE_TEXT = { liber: "liberă", optiune: "ținută ca opțiune", ocupat: 
 export function CalendarGrid({ months }: { months: Month[] }) {
   const [i, setI] = useState(0);
   const { date, alternativeDate, target, pick } = useBooking();
+
+  // Când data principală se schimbă din afara calendarului (câmpul din
+  // formular sau un link cu `?data=`), calendarul se mută pe luna ei.
+  const [seenDate, setSeenDate] = useState(date);
+  if (seenDate !== date) {
+    setSeenDate(date);
+    const k = months.findIndex((m) => m.key === date.slice(0, 7));
+    if (k >= 0 && k !== i) setI(k);
+  }
+
   const luna = months[i];
   if (!luna) return null;
 

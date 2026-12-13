@@ -42,9 +42,24 @@ export function SmoothScroll() {
       const t1 = setTimeout(refresh, 400);
       const t2 = setTimeout(refresh, 1500);
 
+      // Un link cu ancoră (`/?data=...#cerere`) sare înainte ca secțiunile
+      // fixate să-și adauge înălțimea, deci ajunge prea sus. După ultima
+      // recalculare reluăm saltul, doar dacă vizitatorul n-a derulat între timp.
+      let touched = false;
+      const markTouched = () => { touched = true; };
+      const inputs = ["wheel", "touchstart", "keydown"] as const;
+      inputs.forEach((e) => window.addEventListener(e, markTouched, { once: true, passive: true }));
+      const t3 = setTimeout(() => {
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        const el = id ? document.getElementById(id) : null;
+        if (el && !touched) lenis.scrollTo(el, { immediate: true, force: true });
+      }, 1600);
+
       cleanup = () => {
         clearTimeout(t1);
         clearTimeout(t2);
+        clearTimeout(t3);
+        inputs.forEach((e) => window.removeEventListener(e, markTouched));
         window.removeEventListener("load", refresh);
         gsap.ticker.remove(tick);
         lenis.destroy();
